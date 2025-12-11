@@ -1,0 +1,241 @@
+<!-- FULL ADVANCED HTML EDITOR WITH THEMES + PRO FEATURES + HYBRID LAYOUT -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeBox - Pro HTML Editor</title>
+<style>
+/* Base resets */
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui;}
+body{background:#111;color:#fff;overflow:hidden;transition:0.3s;}
+.hidden{display:none;}
+
+/* Theme placeholders (switch by JS) */
+body.neo{background:#e4e6eb;color:#111;}
+body.flat{background:#f2f2f2;color:#222;}
+body.dark{background:#111;color:#eee;}
+body.light{background:#fff;color:#000;}
+body.glass{backdrop-filter:blur(12px);background:rgba(255,255,255,0.1);} 
+
+/* Containers */
+#app{display:flex;width:100vw;height:100vh;overflow:hidden;} 
+#sidebar{width:220px;background:rgba(0,0,0,0.3);padding:10px;overflow-y:auto;} 
+#editor{flex:1;display:flex;flex-direction:column;} 
+#tabs{display:flex;background:#0002;padding:6px;}
+#codeArea{flex:1;position:relative;}
+#preview{flex:1;border:none;background:white;}
+
+/* Mobile tabs */
+#mobileTabs{display:none;position:fixed;bottom:0;left:0;right:0;background:#000c;padding:8px;justify-content:space-around;} 
+#mobileTabs button{padding:10px 14px;border-radius:8px;border:none;} 
+
+/* Desktop layout */
+#paneContainer{flex:1;display:flex;}
+#paneLeft{flex:1;}
+#paneRight{width:50%;}
+
+/* Round theme button */
+#themeBtn{position:fixed;right:15px;bottom:70px;width:55px;height:55px;border-radius:50%;border:none;font-size:22px;}
+
+/* File list */
+.file{padding:6px;margin:4px 0;background:#222;border-radius:6px;}
+
+</style>
+</head>
+<body class="neo">
+<div id="app">
+  <div id="sidebar">
+    <h3>Files</h3>
+    <div id="fileList"></div>
+    <button onclick="newFile()">+ File</button>
+    <hr>
+    <h3>Project</h3>
+    <button onclick="saveProject()">Save</button>
+    <button onclick="exportZIP()">Export ZIP</button>
+    <button onclick="exportSingle()">Export HTML</button>
+  </div>
+
+  <div id="editor">
+    <div id="tabs"></div>
+    <div id="paneContainer">
+      <div id="paneLeft">
+        <div id="codeArea">
+          <textarea id="code" style="width:100%;height:100%;background:#111;color:white;border:none;padding:12px;font-size:15px;"></textarea>
+        </div>
+      </div>
+      <iframe id="preview"></iframe>
+    </div>
+  </div>
+</div>
+
+<div id="mobileTabs">
+  <button onclick="showMobile('files')">Files</button>
+  <button onclick="showMobile('code')">Code</button>
+  <button onclick="showMobile('preview')">Preview</button>
+</div>
+
+<button id="themeBtn" onclick="cycleTheme()">🎨</button>
+
+<script>
+/* Selector */
+const $ = sel => document.querySelector(sel);
+
+/* Themes */
+const themes = ["neo","glass","flat","dark","light"]; let tIndex = 0;
+function cycleTheme(){ tIndex=(tIndex+1)%themes.length; document.body.className=themes[tIndex]; }
+
+/* Basic project structure */
+let project = { files:{"index.html":"<h1>Hello</h1>","style.css":"body{font-family:sans-serif;}","script.js":"console.log('JS Loaded')"}, active:"index.html" };
+
+function renderFiles(){ const f = project.files; let h=""; for(let k in f){ h+=`<div class='file' onclick=loadFile("${k}")>${k}</div>`; } $("#fileList").innerHTML=h; renderTabs(); }
+function renderTabs(){ const f = project.files; let h=""; for(let k in f){ h+=`<button onclick=loadFile("${k}") style='margin:3px;'>${k}</button>`;} $("#tabs").innerHTML=h; }
+
+function loadFile(name){ project.active=name; $("#code").value=project.files[name]; run(); }
+
+$("#code").addEventListener("input",()=>{ project.files[project.active]=$("#code").value; run(); });
+
+/* New file */
+function newFile(){ let n = prompt("File name:"); if(!n) return; project.files[n]=""; renderFiles(); }
+
+/* Save */
+function saveProject(){ localStorage.setItem("EDITOR_PROJ",JSON.stringify(project)); alert("Saved"); }
+
+/* Run preview */
+function run(){ const html=project.files["index.html"]||""; const css=project.files["style.css"]||""; const js=project.files["script.js"]||"";
+ const full = `<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}<script>${js}<\/script><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeBoxr</title>
+<style>
+/* --- BASIC RESET --- */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+body{background:#e0e0e0;}
+
+/* --- MAIN LAYOUT --- */
+#app{display:flex;flex-direction:column;height:100vh;width:100vw;overflow:hidden;}
+#topbar{padding:10px;display:flex;justify-content:space-between;align-items:center;background:#fafafa;border-bottom:1px solid #ccc;}
+#editorArea{flex:1;display:flex;overflow:hidden;}
+#code{flex:1;overflow:auto;border-right:1px solid #ccc;}
+#preview{flex:1;overflow:auto;} 
+#preview iframe{width:100%;height:100%;border:0;} 
+
+/* --- FOOTER --- */
+footer{padding:10px;text-align:center;background:#fafafa;border-top:1px solid #ccc;font-size:14px;}
+
+/* --- THEME ENGINE (5 THEMES) --- */
+body.neo{background:#e0e0e0;color:#333;}
+body.glass{backdrop-filter:blur(10px);background:rgba(255,255,255,0.35);} 
+body.flat{background:#ffffff;color:#111;} 
+body.dark{background:#111;color:#eee;} 
+body.light{background:#fafafa;color:#111;} 
+
+.themeBtn{padding:6px 12px;margin-right:8px;border:none;border-radius:25px;cursor:pointer;} 
+
+</style>
+
+<!-- ACE EDITOR CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.3/ace.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.3/ext-language_tools.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.3/ext-searchbox.min.js"></script>
+</head>
+<body class="neo">
+<div id="app">
+
+<!-- TOPBAR -->
+<div id="topbar">
+<div>
+<button class="themeBtn" onclick="setTheme('neo')">Neo</button>
+<button class="themeBtn" onclick="setTheme('glass')">Glass</button>
+<button class="themeBtn" onclick="setTheme('flat')">Flat</button>
+<button class="themeBtn" onclick="setTheme('dark')">Dark</button>
+<button class="themeBtn" onclick="setTheme('light')">Light</button>
+</div>
+<div>
+<button onclick="downloadProject()">Export ZIP</button>
+<button onclick="runPreview()">Run ▶</button>
+</div>
+</div>
+
+<!-- EDITOR + PREVIEW -->
+<div id="editorArea">
+<div id="code"><div id="editor"></div></div>
+<div id="preview"><iframe id="frame"></iframe></div>
+</div>
+
+<!-- FOOTER -->
+<footer>© Manik Roy 2025. All Rights Reserved.</footer>
+</div>
+
+<script>
+
+/* ------------------------------
+      THEME SWITCHER
+------------------------------ */
+function setTheme(t){ document.body.className = t; }
+
+/* ------------------------------
+      ACE EDITOR SETUP
+------------------------------ */
+var editor = ace.edit("editor");
+editor.setTheme("ace/theme/monokai");
+editor.session.setMode("ace/mode/html");
+editor.setOptions({
+  enableBasicAutocompletion: true,
+  enableSnippets: true,
+  enableLiveAutocompletion: true,
+  fontSize:"15px",
+  showPrintMargin:false,
+  showFoldWidgets:true,
+});
+
+/* ------------------------------
+      DEFAULT PROJECT CONTENT
+------------------------------ */
+let html = `<!DOCTYPE html>
+<html>
+<head>
+<title>Preview</title>
+<style>
+body{font-family:Arial;padding:20px;}
+</style>
+</head>
+<body>
+<h1>Hello World</h1>
+</body>
+</html>`;
+editor.setValue(html,1);
+
+/* ------------------------------
+      LIVE PREVIEW
+------------------------------ */
+function runPreview(){
+  const code = editor.getValue();
+  const frame = document.getElementById("frame").contentWindow.document;
+  frame.open();
+  frame.write(code);
+  frame.close();
+}
+
+/* ------------------------------
+      EXPORT PROJECT AS ZIP
+------------------------------ */
+async function downloadProject(){
+  const zip = new JSZip();
+  zip.file("index.html", editor.getValue());
+  const content = await zip.generateAsync({type:"blob"});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(content);
+  a.download = "project.zip";
+  a.click();
+}
+
+</script>
+
+<!-- ZIP LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+</body>
+</html>
